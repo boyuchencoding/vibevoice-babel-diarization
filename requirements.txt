@@ -1,0 +1,9 @@
+# Python 3.12. The pinned versions are the ones used for the runs.
+torch==2.14.1
+torchaudio==2.11.0
+transformers==4.57.6
+peft==0.21.2
+vibevoice @ git+https://github.com/microsoft/VibeVoice.git@1541f590c7099820f10ea012f48d2399282df69f
+# version not recorded:
+soundfile
+pyannote.metrics

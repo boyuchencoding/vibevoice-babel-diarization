@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "run_id": "vibevoice-asr__babel_adapted__f2__s42__j20464635",
+  "system": "vibevoice-asr",
+  "condition": "babel_adapted",
+  "fold": 2,
+  "heldout_group": "G2",
+  "train_groups": [
+    "G1",
+    "G3",
+    "G4",
+    "G5"
+  ],
+  "seed": 42,
+  "checkpoint": {
+    "id": "<scratch>/vibevoice/ckpt/fold2 (LoRA adapter, step 391)",
+    "sha256": null
+  },
+  "eval_split": "conversational/dev",
+  "recordings": 1583,
+  "preprocessing": "Channels inLine+outLine resampled 8 kHz->24 kHz per channel (torchaudio), summed (same merge as load_merge_waveform but 24 kHz, not the protocol 16 kHz; VibeVoice requires 24 kHz). Speech/silence from protocol/VIBEVOICE_SEGMENTATION.md via scripts/vibevoice_to_rttm.py.",
+  "inference": {
+    "decoding": "greedy first; on repetition loop cut to last complete segment and continue with sampling T=0.3..0.9, top_p 0.9, up to 8 attempts",
+    "max_new_tokens": 20000,
+    "dtype": "bf16",
+    "attn": "sdpa"
+  },
+  "training": {
+    "method": "LoRA on Qwen2 attention+MLP (q,k,v,o,gate,up,down); acoustic/semantic tokenizers frozen",
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "train_data": "protocol/folds/fold2_train.tsv: G1+G3+G4+G5 conversational/training, 6352 calls",
+    "labels": "segments from make_babel_merged_rttm.py rules + native-script transcript text",
+    "max_steps": 391,
+    "updates": 391,
+    "note_steps": "fixed to the Fold 1 update count (protocol: same number of update steps across folds); about 98.5% of one epoch",
+    "effective_batch_calls": 16,
+    "gpus": "2xL40S",
+    "lr": 0.0001,
+    "warmup_ratio": 0.05,
+    "schedule": "linear to 0",
+    "precision": "bf16",
+    "validation_split": "none",
+    "checkpoint": "final (step 391)",
+    "seed": 0,
+    "deviations": [
+      "24 kHz audio instead of 16 kHz",
+      "LoRA rank 16",
+      "no internal validation split",
+      "final checkpoint",
+      "epoch/step count fixed in advance, not chosen from one fold training loss"
+    ]
+  },
+  "hyp_source_patterns": [
+    "<scratch>/vv_team/rttm/fold2/{corpus}/{recording_id}.rttm"
+  ],
+  "owner": "Boyu Chen",
+  "notes": "Training seed 0 (trainer), recorded under protocol seed 42. Same recipe as Fold 1 (j19694151).",
+  "imported_at": "2026-10-22T04:56:41-04:00"
+}

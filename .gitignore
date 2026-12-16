@@ -1,0 +1,11 @@
+__pycache__/
+logs/
+.env
+*.sph
+*.wav
+*.flac
+*.rttm
+*.raw.txt
+*.safetensors
+*.bin
+*.pt

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "run_id": "vibevoice-asr__babel_adapted__f1__s42__j19694151",
+  "system": "vibevoice-asr",
+  "condition": "babel_adapted",
+  "fold": 1,
+  "heldout_group": "G1",
+  "train_groups": [
+    "G2",
+    "G3",
+    "G4",
+    "G5"
+  ],
+  "seed": 42,
+  "checkpoint": {
+    "id": "<scratch>/vibevoice/ckpt/full_dev20 (LoRA adapter, step 391)",
+    "sha256": null
+  },
+  "eval_split": "conversational/dev",
+  "recordings": 1583,
+  "preprocessing": "Channels inLine+outLine resampled 8 kHz->24 kHz per channel (torchaudio), summed (same merge as load_merge_waveform but 24 kHz, not the protocol 16 kHz; VibeVoice requires 24 kHz). Speech/silence from protocol/VIBEVOICE_SEGMENTATION.md via scripts/vibevoice_to_rttm.py.",
+  "inference": {
+    "decoding": "greedy first; on repetition loop cut to last complete segment and continue with sampling T=0.3..0.9, top_p 0.9, up to 8 attempts",
+    "max_new_tokens": 20000,
+    "dtype": "bf16",
+    "attn": "sdpa"
+  },
+  "training": {
+    "method": "LoRA on Qwen2 attention+MLP (q,k,v,o,gate,up,down); acoustic/semantic tokenizers frozen",
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "train_data": "100% of conversational/training of G2-G5 (20 languages): 6243 calls, 981.5 h, 1062515 segments",
+    "labels": "segments from make_babel_merged_rttm.py rules + native-script transcript text",
+    "epochs": 1,
+    "updates": 391,
+    "effective_batch_calls": 16,
+    "gpus": "2xL40S",
+    "lr": 0.0001,
+    "warmup_ratio": 0.05,
+    "schedule": "linear to 0",
+    "precision": "bf16",
+    "validation_split": "none",
+    "checkpoint": "final (step 391)",
+    "seed": 0,
+    "deviations": [
+      "24 kHz audio instead of 16 kHz",
+      "LoRA rank 16",
+      "100% of training data, no internal validation split",
+      "1 epoch (391 updates), final checkpoint",
+      "epoch count fixed in advance, not chosen from one fold training loss"
+    ]
+  },
+  "hyp_source_patterns": [
+    "<scratch>/vv_team/rttm/fold1/{corpus}/{recording_id}.rttm"
+  ],
+  "owner": "Boyu Chen",
+  "notes": "Training seed 0 (trainer), recorded under protocol seed 42. 205/1583 outputs recovered from truncated JSON.",
+  "imported_at": "2026-10-19T15:43:05-04:00"
+}
