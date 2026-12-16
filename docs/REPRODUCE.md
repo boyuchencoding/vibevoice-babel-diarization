@@ -24,13 +24,16 @@ sbatch --export=ALL,FOLD=1 slurm/train_fold.sbatch
 sbatch --export=ALL,FOLD=1 slurm/inference.sbatch     # without FOLD: pretrained model
 ```
 
+Add `TARGET=speech` to both exports (`--export=ALL,FOLD=1,TARGET=speech`) for the `[Speech]` target. Outputs are named
+`text_fold1` or `speech_fold1`; everything else is the same.
+
 **5. Raw text to RTTM** (rule: `docs/SEGMENTATION_RULE.md`)
 
 ```bash
 python scripts/vibevoice_collect_json.py --recordings $CAPSTONE_ROOT/results/reference/dev_recordings.tsv \
-    --raw-root $OUT_ROOT/raw/fold1 --out-dir $OUT_ROOT/json/fold1
-for d in $OUT_ROOT/json/fold1/*/; do c=$(basename $d)
-  python scripts/vibevoice_to_rttm.py convert --in-dir $d --out-dir $OUT_ROOT/rttm/fold1/$c; done
+    --raw-root $OUT_ROOT/raw/text_fold1 --out-dir $OUT_ROOT/json/text_fold1
+for d in $OUT_ROOT/json/text_fold1/*/; do c=$(basename $d)
+  python scripts/vibevoice_to_rttm.py convert --in-dir $d --out-dir $OUT_ROOT/rttm/text_fold1/$c; done
 ```
 
 **6. Score and report.** Register the RTTMs and score them with the team's `import_run.py` and `der_align.py`
@@ -42,6 +45,8 @@ CAPSTONE_ROOT=/path/to/capstone python scripts/vibevoice_report.py <run_id> [<ru
 
 ## Notes on the recorded runs
 
+- `runs/*.json` covers the pretrained model and the text target. The `[Speech]` runs used the same recipe (same folds,
+  391 updates, seed 0, same decoding); only the segment text in the labels differs.
 - The files here are cleaned-up versions of the scripts that produced the runs: cluster paths became variables and
   the per-fold job files became one job with `FOLD`.
 - Training audio is summed at 8 kHz and then resampled to 24 kHz by the VibeVoice loader. At inference each channel is
